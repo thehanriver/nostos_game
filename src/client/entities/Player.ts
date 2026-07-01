@@ -20,10 +20,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     scene.physics.add.existing(this);
 
     this.setDisplaySize(Units.PlayerSize, Units.PlayerSize);
+    this.refreshBody();
 
     this.setCollideWorldBounds(true);
-    this.setMaxVelocity(Units.PlayerMaxSpeed);
-    this.setDrag(Units.PlayerDrag, Units.PlayerDrag);
 
     this.cursors = scene.input.keyboard!.createCursorKeys();
 
@@ -48,10 +47,10 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     const upPressed = this.cursors.up.isDown || this.wasd.W.isDown;
     const downPressed = this.cursors.down.isDown || this.wasd.S.isDown;
 
-    if (leftPressed) ax -= Units.PlayerAcceleration;
-    if (rightPressed) ax += Units.PlayerAcceleration;
-    if (upPressed) ay -= Units.PlayerAcceleration;
-    if (downPressed) ay += Units.PlayerAcceleration;
+    if (leftPressed) ax -= 1;
+    if (rightPressed) ax += 1;
+    if (upPressed) ay -= 1;
+    if (downPressed) ay += 1;
 
     if (ax !== 0 && ay !== 0) {
       const inv = 1 / Math.sqrt(2);
@@ -64,8 +63,6 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       ? Units.PlayerMaxSpeed * Units.PlayerFocusSpeedMultiplier
       : Units.PlayerMaxSpeed;
 
-    this.setMaxVelocity(maxSpeed);
-
-    this.setAcceleration(ax, ay);
+    this.setVelocity(ax * maxSpeed, ay * maxSpeed);
   }
 }
