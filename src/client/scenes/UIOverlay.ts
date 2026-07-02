@@ -16,12 +16,6 @@ export class UIOverlay extends Scene {
 
   create() {
     const { width } = this.scale;
-
-    this.healthTemp.forEach((life) => life.destroy());
-    this.healthTemp = [];
-    this.scoreText?.destroy();
-    this.pauseButton?.destroy();
-
     this.pauseButton = new PauseButton(this);
 
     this.scoreText = this.add
