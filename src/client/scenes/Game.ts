@@ -1,11 +1,11 @@
 import { Scene } from 'phaser';
 import * as Phaser from 'phaser';
 import { Player } from '../entities/Player';
-import { Projectile } from '../entities/Projectile';
 import { Units } from '../constants/Units';
+import { ProjectilePool } from '../combat/ProjectilePool';
 
 export class Game extends Scene {
-  private projectiles!: Phaser.Physics.Arcade.Group;
+  private projectilePool!: ProjectilePool;
   private fireKey!: Phaser.Input.Keyboard.Key;
   private nextFireTime = 0;
 
@@ -33,13 +33,7 @@ export class Game extends Scene {
     this.scene.launch('UIOverlay');
 
     this.scale.on('resize', this.handleResize, this);
-
-    this.createProjectileTexture();
-    this.projectiles = this.physics.add.group({
-      classType: Projectile,
-      maxSize: 128,
-      runChildUpdate: true,
-    });
+    this.projectilePool = new ProjectilePool(this);
 
     this.fireKey = this.input.keyboard!.addKey(
       Phaser.Input.Keyboard.KeyCodes.SPACE
@@ -67,36 +61,11 @@ export class Game extends Scene {
   }
 
   private fireProjectile(dx: number, dy: number) {
-    const projectile = this.projectiles.get(
-      this.player.x,
-      this.player.y,
-      'player-projectile'
-    ) as Projectile | null;
-
-    if (!projectile) {
-      return;
-    }
-
-    projectile.fire(this.player.x, this.player.y, dx, dy);
-  }
-
-  private createProjectileTexture() {
-    const graphics = this.add.graphics();
-
-    graphics.fillStyle(0xffffff);
-    graphics.fillCircle(
-      Units.PlayerProjectileSize / 2,
-      Units.PlayerProjectileSize / 2,
-      Units.PlayerProjectileSize / 2
-    );
-
-    graphics.generateTexture(
-      'player-projectile',
-      Units.PlayerProjectileSize,
-      Units.PlayerProjectileSize
-    );
-
-    graphics.destroy();
+    this.projectilePool.spawn({
+      x: this.player.x,
+      y: this.player.y,
+      direction: new Phaser.Math.Vector2(dx, dy),
+    });
   }
 
   private createGrid() {
