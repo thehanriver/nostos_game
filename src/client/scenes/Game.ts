@@ -45,6 +45,12 @@ export class Game extends Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off('resize', this.refreshLayout, this);
     });
+
+    this.input.keyboard?.on('keydown-ESC', () => {
+      this.scene.pause();
+      this.scene.launch('PauseMenu', { gameOver: false });
+    });
+    this.scene.launch('UIOverlay');
   }
 
   override update(time: number, _: number): void {
@@ -62,6 +68,7 @@ export class Game extends Scene {
     const width = this.scale.width;
     const height = this.scale.height;
 
+    this.cameras.resize(width, height);
     this.physics.world.setBounds(0, 0, width, height);
 
     if (this.player) {
@@ -82,5 +89,7 @@ export class Game extends Scene {
     for (let y = 0; y < height; y += 64) {
       this.grid.lineBetween(0, y, width, y);
     }
+
+    this.player.setCollideWorldBounds(true);
   }
 }
