@@ -1,75 +1,76 @@
-import { Scene, GameObjects } from 'phaser';
+import Phaser from 'phaser';
+import { makeButton } from '../utils/Button';
 
-export class MainMenu extends Scene {
-  background: GameObjects.Image | null = null;
-  logo: GameObjects.Image | null = null;
-  title: GameObjects.Text | null = null;
+export class MainMenu extends Phaser.Scene {
+  // background: GameObjects.Image | null = null;
+  // logo: GameObjects.Image | null = null;
+  // title: GameObjects.Text | null = null;
+  private tempBg: Phaser.GameObjects.Rectangle | null = null;
+  private mainMenuText: Phaser.GameObjects.Text | null = null;
+  private startButton: {
+    bg: Phaser.GameObjects.Rectangle;
+    text: Phaser.GameObjects.Text;
+  } | null = null;
 
   constructor() {
     super('MainMenu');
   }
 
-  /**
-   * Reset cached GameObject references every time the scene starts.
-   * The same Scene instance is reused by Phaser, so we must ensure
-   * stale (destroyed) objects are cleared out when the scene restarts.
-   */
-  init(): void {
-    this.background = null;
-    this.logo = null;
-    this.title = null;
-  }
-
   create() {
+    const { width, height } = this.scale;
+
+    this.tempBg = this.add.rectangle(
+      width / 2,
+      height / 2,
+      width,
+      height,
+      0x000000
+    );
+
+    this.mainMenuText = this.add
+      .text(width / 2, height / 2, 'Main Menu', {
+        fontSize: '48px',
+        fontFamily: 'monospace',
+        color: '#ffffff',
+        letterSpacing: 2,
+        align: 'center',
+      })
+      .setOrigin(0.5);
+
+    this.startButton = makeButton({
+      scene: this,
+      x: width / 2,
+      y: height * 0.65,
+      label: 'Start Game',
+      bgColor: 0x00ff00,
+      textColor: 0x000000,
+      callback: () => {
+        this.scene.start('Game');
+      },
+    });
+
     this.refreshLayout();
-
-    // Re-calculate positions whenever the game canvas is resized (e.g. orientation change).
+    // // Re-calculate positions whenever the game canvas is resized (e.g. orientation change).
     this.scale.on('resize', () => this.refreshLayout());
-
-    this.input.once('pointerdown', () => {
-      this.scene.start('Game');
+    this.events.on('shutdown', () => {
+      this.scale.off('resize');
     });
   }
 
-  /**
-   * Positions and (lightly) scales all UI elements based on the current game size.
-   * Call this from create() and from any resize events.
-   */
+  // /**
+  //  * Positions and (lightly) scales all UI elements based on the current game size.
+  //  * Call this from create() and from any resize events.
+  //  */
   private refreshLayout(): void {
     const { width, height } = this.scale;
 
     // Resize camera to new viewport to prevent black bars
     this.cameras.resize(width, height);
 
-    // Background – stretch to fill the whole canvas
-    if (!this.background) {
-      this.background = this.add.image(0, 0, 'background').setOrigin(0);
-    }
-    this.background!.setDisplaySize(width, height);
-
-    // Logo – keep aspect but scale down for very small screens
-    const scaleFactor = Math.min(width / 1024, height / 768);
-
-    if (!this.logo) {
-      this.logo = this.add.image(0, 0, 'logo');
-    }
-    this.logo!.setPosition(width / 2, height * 0.38).setScale(scaleFactor);
-
-    // Title text – create once, then scale on resize
-    const baseFontSize = 38;
-    if (!this.title) {
-      this.title = this.add
-        .text(0, 0, 'Main Menu', {
-          fontFamily: 'Arial Black',
-          fontSize: `${baseFontSize}px`,
-          color: '#ffffff',
-          stroke: '#000000',
-          strokeThickness: 8,
-          align: 'center',
-        })
-        .setOrigin(0.5);
-    }
-    this.title!.setPosition(width / 2, height * 0.6);
-    this.title!.setScale(scaleFactor);
+    this.tempBg?.setPosition(width / 2, height / 2);
+    this.tempBg?.setSize(width, height);
+    this.mainMenuText?.setPosition(width / 2, height / 2);
+    this.startButton?.bg.setPosition(width / 2, height * 0.65);
+    this.startButton?.text.setPosition(width / 2, height * 0.65);
   }
 }

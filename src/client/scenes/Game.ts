@@ -20,6 +20,12 @@ export class Game extends Scene {
       'player'
     );
 
+    this.input.keyboard?.on('keydown-ESC', () => {
+      this.scene.pause();
+      this.scene.launch('PauseMenu', { gameOver: false });
+    });
+    this.scene.launch('UIOverlay');
+
     this.scale.on('resize', this.handleResize, this);
   }
 
@@ -31,8 +37,11 @@ export class Game extends Scene {
     const width = gameSize.width;
     const height = gameSize.height;
 
+    this.cameras.resize(width, height);
     this.physics.world.setBounds(0, 0, width, height);
 
     this.player.setCollideWorldBounds(true);
+    this.background.setPosition(width / 2, height / 2);
+    this.background.setSize(width, height);
   }
 }
