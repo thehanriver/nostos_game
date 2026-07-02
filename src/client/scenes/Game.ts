@@ -36,6 +36,12 @@ export class Game extends Scene {
       cooldownMs: Units.PlayerFireCooldownMs,
     });
 
+    this.input.keyboard?.on('keydown-ESC', () => {
+      this.scene.pause();
+      this.scene.launch('PauseMenu', { gameOver: false });
+    });
+    this.scene.launch('UIOverlay');
+
     this.fireKey = this.input.keyboard!.addKey(
       Phaser.Input.Keyboard.KeyCodes.SPACE
     );
@@ -45,12 +51,6 @@ export class Game extends Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off('resize', this.refreshLayout, this);
     });
-
-    this.input.keyboard?.on('keydown-ESC', () => {
-      this.scene.pause();
-      this.scene.launch('PauseMenu', { gameOver: false });
-    });
-    this.scene.launch('UIOverlay');
   }
 
   override update(time: number, _: number): void {
