@@ -1,9 +1,11 @@
 // import { Boot } from './scenes/Boot';
 // import { GameOver } from './scenes/GameOver';
 import { Game as MainGame } from './scenes/Game';
-// import { MainMenu } from './scenes/MainMenu';
+import { MainMenu } from './scenes/MainMenu';
 import * as Phaser from 'phaser';
 import { AUTO, Game } from 'phaser';
+import { UIOverlay } from './scenes/UIOverlay';
+import { PauseMenu } from './scenes/PauseMenu';
 // import { Preloader } from './scenes/Preloader';
 
 //  Find out more information about the Game Config at:
@@ -22,9 +24,13 @@ const config: Phaser.Types.Core.GameConfig = {
   },
   physics: {
     default: 'arcade',
+    arcade: {
+      gravity: { x: 0, y: 0 },
+      debug: false,
+    },
   },
   // scene: [Boot, Preloader, MainMenu, MainGame, GameOver],
-  scene: [MainGame],
+  scene: [MainMenu, MainGame, UIOverlay, PauseMenu],
 };
 
 const StartGame = (parent: string) => {
