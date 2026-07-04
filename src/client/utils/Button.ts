@@ -109,4 +109,10 @@ export class PauseButton {
     this.text.setPosition(x, y);
     this.hitArea.setPosition(x, y);
   }
+
+  destroy() {
+    this.bg.destroy();
+    this.text.destroy();
+    this.hitArea.destroy();
+  }
 }
