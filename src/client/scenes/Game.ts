@@ -3,13 +3,18 @@ import * as Phaser from 'phaser';
 import { Player } from '../entities/Player';
 import { Units } from '../constants/Units';
 import { ProjectilePool } from '../combat/ProjectilePool';
+import { Weapon } from '../combat/Weapon';
+// import { SingleShotPattern } from '../combat/patterns/SingleShotPattern';
+import { TripleShotPattern } from '../combat/patterns/TripleShotPattern';
 
 export class Game extends Scene {
-  private projectilePool!: ProjectilePool;
-  private fireKey!: Phaser.Input.Keyboard.Key;
-  private nextFireTime = 0;
-
   private player!: Player;
+  private projectilePool!: ProjectilePool;
+  private weapon!: Weapon;
+  private fireKey!: Phaser.Input.Keyboard.Key;
+
+  WORLD_WIDTH = 1024;
+  WORLD_HEIGHT = 768;
 
   constructor() {
     super('Game');
@@ -18,22 +23,21 @@ export class Game extends Scene {
   create() {
     this.createGrid();
 
-    this.physics.world.setBounds(0, 0, this.scale.width, this.scale.height);
+    this.physics.world.setBounds(0, 0, this.WORLD_WIDTH, this.WORLD_HEIGHT);
     this.player = new Player(
       this,
-      this.scale.width / 2,
-      this.scale.height / 2,
+      this.WORLD_WIDTH / 2,
+      this.WORLD_HEIGHT / 2,
       'player'
     );
 
-    this.input.keyboard?.on('keydown-ESC', () => {
-      this.scene.pause();
-      this.scene.launch('PauseMenu', { gameOver: false });
-    });
-    this.scene.launch('UIOverlay');
-
-    this.scale.on('resize', this.handleResize, this);
-    this.projectilePool = new ProjectilePool(this);
+    this.projectilePool = new ProjectilePool(this, 'player-projectile');
+    this.weapon = new Weapon(
+      'Triple Shot',
+      new TripleShotPattern(),
+      this.projectilePool,
+      Units.PlayerFireCooldownMs
+    );
 
     this.fireKey = this.input.keyboard!.addKey(
       Phaser.Input.Keyboard.KeyCodes.SPACE
@@ -43,29 +47,12 @@ export class Game extends Scene {
   override update(time: number, _: number) {
     this.player.update();
 
-    if (this.fireKey.isDown && time >= this.nextFireTime) {
-      this.fireProjectile(0, -1);
-      this.nextFireTime = time + Units.PlayerFireCooldownMs;
+    if (this.fireKey.isDown) {
+      this.weapon.tryFire(time, {
+        origin: new Phaser.Math.Vector2(this.player.x, this.player.y),
+        direction: new Phaser.Math.Vector2(0, -1),
+      });
     }
-  }
-
-  private handleResize(gameSize: Phaser.Structs.Size) {
-    console.log('resize', {
-      width: gameSize.width,
-      height: gameSize.height,
-    });
-
-    this.physics.world.setBounds(0, 0, gameSize.width, gameSize.height);
-
-    this.player.setCollideWorldBounds(true);
-  }
-
-  private fireProjectile(dx: number, dy: number) {
-    this.projectilePool.spawn({
-      x: this.player.x,
-      y: this.player.y,
-      direction: new Phaser.Math.Vector2(dx, dy),
-    });
   }
 
   private createGrid() {
@@ -73,12 +60,12 @@ export class Game extends Scene {
 
     graphics.lineStyle(1, 0xffffff, 0.15);
 
-    for (let x = 0; x < this.scale.width; x += 64) {
-      graphics.lineBetween(x, 0, x, this.scale.height);
+    for (let x = 0; x < this.WORLD_WIDTH; x += 64) {
+      graphics.lineBetween(x, 0, x, this.WORLD_HEIGHT);
     }
 
-    for (let y = 0; y < this.scale.height; y += 64) {
-      graphics.lineBetween(0, y, this.scale.width, y);
+    for (let y = 0; y < this.WORLD_HEIGHT; y += 64) {
+      graphics.lineBetween(0, y, this.WORLD_WIDTH, y);
     }
   }
 }
