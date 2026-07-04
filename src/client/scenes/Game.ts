@@ -4,6 +4,7 @@ import { Player } from '../entities/Player';
 import { Units } from '../constants/Units';
 import { ProjectilePool } from '../combat/ProjectilePool';
 import { Weapon } from '../combat/Weapon';
+// import { SingleShotPattern } from '../combat/patterns/SingleShotPattern';
 import { TripleShotPattern } from '../combat/patterns/TripleShotPattern';
 
 export class Game extends Scene {
@@ -14,6 +15,9 @@ export class Game extends Scene {
 
   private grid!: Phaser.GameObjects.Graphics;
 
+  WORLD_WIDTH = 1024;
+  WORLD_HEIGHT = 768;
+
   constructor() {
     super('Game');
   }
@@ -22,10 +26,11 @@ export class Game extends Scene {
     this.grid = this.add.graphics();
     this.refreshLayout();
 
+    this.physics.world.setBounds(0, 0, this.WORLD_WIDTH, this.WORLD_HEIGHT);
     this.player = new Player(
       this,
-      this.scale.width / 2,
-      this.scale.height / 2,
+      this.WORLD_WIDTH / 2,
+      this.WORLD_HEIGHT / 2,
       'player'
     );
 
@@ -41,6 +46,13 @@ export class Game extends Scene {
       this.scene.launch('PauseMenu', { gameOver: false });
     });
     this.scene.launch('UIOverlay');
+
+    this.projectilePool = new ProjectilePool(this, 'player-projectile');
+    this.weapon = new Weapon({
+      pattern: new TripleShotPattern(),
+      projectilePool: this.projectilePool,
+      cooldownMs: Units.PlayerFireCooldownMs,
+    });
 
     this.fireKey = this.input.keyboard!.addKey(
       Phaser.Input.Keyboard.KeyCodes.SPACE

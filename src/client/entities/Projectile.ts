@@ -56,4 +56,27 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
       this.disableBody(true, true);
     }
   }
+
+  // private createProjectileTexture() {
+  //   if (this.scene.textures.exists(ProjectilePool.textureKey)) {
+  //     return;
+  //   }
+  //
+  //   const graphics = this.scene.add.graphics();
+  //
+  //   graphics.fillStyle(0xffffff);
+  //   graphics.fillCircle(
+  //     Units.PlayerProjectileSize / 2,
+  //     Units.PlayerProjectileSize / 2,
+  //     Units.PlayerProjectileSize / 2
+  //   );
+  //
+  //   graphics.generateTexture(
+  //     ProjectilePool.textureKey,
+  //     Units.PlayerProjectileSize,
+  //     Units.PlayerProjectileSize
+  //   );
+  //
+  //   graphics.destroy();
+  // }
 }
