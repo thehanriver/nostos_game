@@ -1,6 +1,6 @@
 {
   "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
-  "name": "gametestapp",
+  "name": "test112312",
   "post": {
     "dir": "dist/client",
     "entrypoints": {
@@ -46,6 +46,6 @@
     "dev": "vite build --watch"
   },
   "dev": {
-    "subreddit": "gametestapp_dev"
+    "subreddit": "test112312_dev"
   }
 }

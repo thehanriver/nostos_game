@@ -22,6 +22,11 @@ const config: Phaser.Types.Core.GameConfig = {
   },
   physics: {
     default: 'arcade',
+    arcade: {
+      fixedStep: true,
+      fps: 60,
+      debug: false,
+    },
   },
   // scene: [Boot, Preloader, MainMenu, MainGame, GameOver],
   scene: [MainGame],
