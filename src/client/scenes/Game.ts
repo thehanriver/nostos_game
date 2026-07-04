@@ -4,7 +4,6 @@ import { Player } from '../entities/Player';
 import { Units } from '../constants/Units';
 import { ProjectilePool } from '../combat/ProjectilePool';
 import { Weapon } from '../combat/Weapon';
-// import { SingleShotPattern } from '../combat/patterns/SingleShotPattern';
 import { TripleShotPattern } from '../combat/patterns/TripleShotPattern';
 
 export class Game extends Scene {
@@ -13,38 +12,42 @@ export class Game extends Scene {
   private weapon!: Weapon;
   private fireKey!: Phaser.Input.Keyboard.Key;
 
-  WORLD_WIDTH = 1024;
-  WORLD_HEIGHT = 768;
+  private grid!: Phaser.GameObjects.Graphics;
 
   constructor() {
     super('Game');
   }
 
   create() {
-    this.createGrid();
+    this.grid = this.add.graphics();
+    this.refreshLayout();
 
-    this.physics.world.setBounds(0, 0, this.WORLD_WIDTH, this.WORLD_HEIGHT);
     this.player = new Player(
       this,
-      this.WORLD_WIDTH / 2,
-      this.WORLD_HEIGHT / 2,
+      this.scale.width / 2,
+      this.scale.height / 2,
       'player'
     );
 
     this.projectilePool = new ProjectilePool(this, 'player-projectile');
-    this.weapon = new Weapon(
-      'Triple Shot',
-      new TripleShotPattern(),
-      this.projectilePool,
-      Units.PlayerFireCooldownMs
-    );
+    this.weapon = new Weapon({
+      pattern: new TripleShotPattern(),
+      projectilePool: this.projectilePool,
+      cooldownMs: Units.PlayerFireCooldownMs,
+    });
 
     this.fireKey = this.input.keyboard!.addKey(
       Phaser.Input.Keyboard.KeyCodes.SPACE
     );
+
+    this.scale.on('resize', this.refreshLayout, this);
+
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scale.off('resize', this.refreshLayout, this);
+    });
   }
 
-  override update(time: number, _: number) {
+  override update(time: number, _: number): void {
     this.player.update();
 
     if (this.fireKey.isDown) {
@@ -55,17 +58,29 @@ export class Game extends Scene {
     }
   }
 
-  private createGrid() {
-    const graphics = this.add.graphics();
+  private refreshLayout(): void {
+    const width = this.scale.width;
+    const height = this.scale.height;
 
-    graphics.lineStyle(1, 0xffffff, 0.15);
+    this.physics.world.setBounds(0, 0, width, height);
 
-    for (let x = 0; x < this.WORLD_WIDTH; x += 64) {
-      graphics.lineBetween(x, 0, x, this.WORLD_HEIGHT);
+    if (this.player) {
+      this.player.setCollideWorldBounds(true);
     }
 
-    for (let y = 0; y < this.WORLD_HEIGHT; y += 64) {
-      graphics.lineBetween(0, y, this.WORLD_WIDTH, y);
+    this.drawGrid(width, height);
+  }
+
+  private drawGrid(width: number, height: number): void {
+    this.grid.clear();
+    this.grid.lineStyle(1, 0xffffff, 0.15);
+
+    for (let x = 0; x < width; x += 64) {
+      this.grid.lineBetween(x, 0, x, height);
+    }
+
+    for (let y = 0; y < height; y += 64) {
+      this.grid.lineBetween(0, y, width, y);
     }
   }
 }
