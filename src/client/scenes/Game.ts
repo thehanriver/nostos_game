@@ -68,6 +68,7 @@ export class Game extends Scene {
     const width = this.scale.width;
     const height = this.scale.height;
 
+    this.cameras.resize(width, height);
     this.physics.world.setBounds(0, 0, width, height);
 
     if (this.player) {
