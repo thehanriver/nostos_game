@@ -1,32 +1,25 @@
-import { Scene } from 'phaser';
-import { makeButton } from '../utils/Button';
+import * as Phaser from 'phaser';
+import { Button, makeButton } from '../utils/Button';
+import { ResponsiveScene } from './ResponsiveScene';
 
 interface PauseData {
   gameOver?: boolean;
 }
 
-export class PauseMenu extends Scene {
-  private transparentOverlay: Phaser.GameObjects.Rectangle | null = null;
-  private pauseText: Phaser.GameObjects.Text | null = null;
+export class PauseMenu extends ResponsiveScene {
+  private transparentOverlay!: Phaser.GameObjects.Rectangle;
+  private pauseText!: Phaser.GameObjects.Text;
   private scoreText: Phaser.GameObjects.Text | null = null;
-  private resumeButton: {
-    bg: Phaser.GameObjects.Rectangle;
-    text: Phaser.GameObjects.Text;
-  } | null = null;
-  private exitButton: {
-    bg: Phaser.GameObjects.Rectangle;
-    text: Phaser.GameObjects.Text;
-  } | null = null;
-  private restartButton: {
-    bg: Phaser.GameObjects.Rectangle;
-    text: Phaser.GameObjects.Text;
-  } | null = null;
+
+  private resumeButton: Button | null = null;
+  private exitButton: Button | null = null;
+  private restartButton: Button | null = null;
 
   constructor() {
     super('PauseMenu');
   }
 
-  create(data: PauseData) {
+  create(data: PauseData): void {
     const { width, height } = this.scale;
     const isGameOver = data.gameOver ?? false;
 
@@ -64,9 +57,7 @@ export class PauseMenu extends Scene {
         bgColor: 0x00ff00,
         textColor: 0x000000,
         callback: () => {
-          this.scene.stop('Game');
-          this.scene.stop('UIOverlay');
-          this.scene.start('MainMenu');
+          this.exitToMainMenu();
         },
       });
     } else {
@@ -78,8 +69,7 @@ export class PauseMenu extends Scene {
         bgColor: 0x00ff00,
         textColor: 0x000000,
         callback: () => {
-          this.scene.stop();
-          this.scene.resume('Game');
+          this.resumeGame();
         },
       });
 
@@ -91,40 +81,50 @@ export class PauseMenu extends Scene {
         bgColor: 0xff0000,
         textColor: 0xffffff,
         callback: () => {
-          this.scene.stop('Game');
-          this.scene.stop('UIOverlay');
-          this.scene.start('MainMenu');
+          this.exitToMainMenu();
         },
       });
     }
 
-    this.input.keyboard?.on('keydown-ESC', () => {
-      this.scene.stop();
-      this.scene.resume('Game');
-    });
-
-    this.refreshLayout();
-    // // Re-calculate positions whenever the game canvas is resized (e.g. orientation change).
-    this.scale.on('resize', () => this.refreshLayout());
-    this.events.on('shutdown', () => {
-      this.scale.off('resize');
-    });
+    this.bindKeyDown('keydown-ESC', this.handleEsc, this);
+    this.startResponsiveLayout();
   }
 
-  private refreshLayout(): void {
+  protected override refreshLayout(): void {
     const { width, height } = this.scale;
 
     // Resize camera to new viewport to prevent black bars
     this.cameras.resize(width, height);
-    this.transparentOverlay?.setPosition(width / 2, height / 2);
-    this.transparentOverlay?.setSize(width, height);
-    this.pauseText?.setPosition(width / 2, height * 0.3);
+
+    this.transparentOverlay.setPosition(width / 2, height / 2);
+    this.transparentOverlay.setSize(width, height);
+
+    this.pauseText.setPosition(width / 2, height * 0.3);
+    this.scoreText?.setPosition(width / 2, height * 0.4);
+
     this.resumeButton?.bg.setPosition(width / 2, height * 0.5);
     this.resumeButton?.text.setPosition(width / 2, height * 0.5);
+
     this.exitButton?.bg.setPosition(width / 2, height * 0.6);
     this.exitButton?.text.setPosition(width / 2, height * 0.6);
+
     this.restartButton?.bg.setPosition(width / 2, height * 0.5);
     this.restartButton?.text.setPosition(width / 2, height * 0.5);
-    this.scoreText?.setPosition(width / 2, height * 0.4);
+  }
+
+  private handleEsc = (): void => {
+    this.resumeGame();
+  };
+
+  private resumeGame(): void {
+    this.scene.stop('PauseMenu');
+    this.scene.resume('Game');
+  }
+
+  private exitToMainMenu(): void {
+    this.scene.stop('UIOverlay');
+    this.scene.stop('Game');
+    this.scene.start('MainMenu');
+    this.scene.stop('PauseMenu');
   }
 }

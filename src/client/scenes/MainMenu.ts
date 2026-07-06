@@ -1,22 +1,24 @@
 import Phaser from 'phaser';
 import { makeButton } from '../utils/Button';
+import { ResponsiveScene } from './ResponsiveScene';
 
-export class MainMenu extends Phaser.Scene {
+export class MainMenu extends ResponsiveScene {
   // background: GameObjects.Image | null = null;
   // logo: GameObjects.Image | null = null;
   // title: GameObjects.Text | null = null;
-  private tempBg: Phaser.GameObjects.Rectangle | null = null;
-  private mainMenuText: Phaser.GameObjects.Text | null = null;
-  private startButton: {
+  private tempBg!: Phaser.GameObjects.Rectangle;
+  private mainMenuText!: Phaser.GameObjects.Text;
+
+  private startButton!: {
     bg: Phaser.GameObjects.Rectangle;
     text: Phaser.GameObjects.Text;
-  } | null = null;
+  };
 
   constructor() {
     super('MainMenu');
   }
 
-  create() {
+  create(): void {
     const { width, height } = this.scale;
 
     this.tempBg = this.add.rectangle(
@@ -45,32 +47,32 @@ export class MainMenu extends Phaser.Scene {
       bgColor: 0x00ff00,
       textColor: 0x000000,
       callback: () => {
+        this.scene.stop('PauseMenu');
+        this.scene.stop('UIOverlay');
+        this.scene.stop('Game');
         this.scene.start('Game');
       },
     });
 
-    this.refreshLayout();
-    // // Re-calculate positions whenever the game canvas is resized (e.g. orientation change).
-    this.scale.on('resize', () => this.refreshLayout());
-    this.events.on('shutdown', () => {
-      this.scale.off('resize');
-    });
+    this.startResponsiveLayout();
   }
 
   // /**
   //  * Positions and (lightly) scales all UI elements based on the current game size.
   //  * Call this from create() and from any resize events.
   //  */
-  private refreshLayout(): void {
+  protected override refreshLayout(): void {
     const { width, height } = this.scale;
 
     // Resize camera to new viewport to prevent black bars
     this.cameras.resize(width, height);
 
-    this.tempBg?.setPosition(width / 2, height / 2);
-    this.tempBg?.setSize(width, height);
-    this.mainMenuText?.setPosition(width / 2, height / 2);
-    this.startButton?.bg.setPosition(width / 2, height * 0.65);
-    this.startButton?.text.setPosition(width / 2, height * 0.65);
+    this.tempBg.setPosition(width / 2, height / 2);
+    this.tempBg.setSize(width, height);
+
+    this.mainMenuText.setPosition(width / 2, height / 2);
+
+    this.startButton.bg.setPosition(width / 2, height * 0.65);
+    this.startButton.text.setPosition(width / 2, height * 0.65);
   }
 }

@@ -1,12 +1,12 @@
 import * as Phaser from 'phaser';
-import { Scene } from 'phaser';
 import { Player } from '../entities/Player';
 import { Units } from '../constants/Units';
 import { ProjectilePool } from '../combat/ProjectilePool';
 import { Weapon } from '../combat/Weapon';
 import { TripleShotPattern } from '../combat/patterns/TripleShotPattern';
+import { ResponsiveScene } from './ResponsiveScene';
 
-export class Game extends Scene {
+export class Game extends ResponsiveScene {
   private player!: Player;
   private projectilePool!: ProjectilePool;
   private weapon!: Weapon;
@@ -20,7 +20,6 @@ export class Game extends Scene {
 
   create() {
     this.grid = this.add.graphics();
-    this.refreshLayout();
 
     this.player = new Player(
       this,
@@ -28,12 +27,6 @@ export class Game extends Scene {
       this.scale.height / 2,
       'player'
     );
-
-    this.input.keyboard?.on('keydown-ESC', () => {
-      this.scene.pause();
-      this.scene.launch('PauseMenu', { gameOver: false });
-    });
-    this.scene.launch('UIOverlay');
 
     this.projectilePool = new ProjectilePool(this, 'player-projectile');
     this.weapon = new Weapon({
@@ -46,11 +39,11 @@ export class Game extends Scene {
       Phaser.Input.Keyboard.KeyCodes.SPACE
     );
 
-    this.scale.on('resize', this.refreshLayout, this);
+    this.bindKeyDown('keydown-ESC', this.pauseGame, this);
 
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.scale.off('resize', this.refreshLayout, this);
-    });
+    this.scene.launch('UIOverlay');
+
+    this.startResponsiveLayout();
   }
 
   override update(time: number, _: number): void {
@@ -64,18 +57,21 @@ export class Game extends Scene {
     }
   }
 
-  private refreshLayout(): void {
+  protected override refreshLayout(): void {
     const width = this.scale.width;
     const height = this.scale.height;
 
     this.cameras.resize(width, height);
     this.physics.world.setBounds(0, 0, width, height);
 
-    if (this.player) {
-      this.player.setCollideWorldBounds(true);
-    }
+    this.player?.setCollideWorldBounds(true);
 
     this.drawGrid(width, height);
+  }
+
+  private pauseGame(): void {
+    this.scene.pause('Game');
+    this.scene.launch('PauseMenu', { gameOver: false });
   }
 
   private drawGrid(width: number, height: number): void {
