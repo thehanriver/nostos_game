@@ -1,8 +1,8 @@
+import * as Phaser from 'phaser';
 // import { Boot } from './scenes/Boot';
 // import { GameOver } from './scenes/GameOver';
 import { Game as MainGame } from './scenes/Game';
 import { MainMenu } from './scenes/MainMenu';
-import * as Phaser from 'phaser';
 import { AUTO, Game } from 'phaser';
 import { UIOverlay } from './scenes/UIOverlay';
 import { PauseMenu } from './scenes/PauseMenu';

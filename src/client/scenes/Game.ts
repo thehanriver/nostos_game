@@ -1,5 +1,5 @@
-import { Scene } from 'phaser';
 import * as Phaser from 'phaser';
+import { Scene } from 'phaser';
 import { Player } from '../entities/Player';
 import { Units } from '../constants/Units';
 import { ProjectilePool } from '../combat/ProjectilePool';
@@ -28,13 +28,6 @@ export class Game extends Scene {
       this.scale.height / 2,
       'player'
     );
-
-    this.projectilePool = new ProjectilePool(this, 'player-projectile');
-    this.weapon = new Weapon({
-      pattern: new TripleShotPattern(),
-      projectilePool: this.projectilePool,
-      cooldownMs: Units.PlayerFireCooldownMs,
-    });
 
     this.input.keyboard?.on('keydown-ESC', () => {
       this.scene.pause();
@@ -95,7 +88,5 @@ export class Game extends Scene {
     for (let y = 0; y < height; y += 64) {
       this.grid.lineBetween(0, y, width, y);
     }
-
-    this.player.setCollideWorldBounds(true);
   }
 }
