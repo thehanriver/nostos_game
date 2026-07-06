@@ -1,3 +1,4 @@
+import * as Phaser from 'phaser';
 import { Scene } from 'phaser';
 import { PauseButton } from '../utils/Button';
 
@@ -7,25 +8,20 @@ const LIFE_SIZE = 16;
 
 export class UIOverlay extends Scene {
   private scoreText: Phaser.GameObjects.Text | null = null;
-  private healthTemp: Phaser.GameObjects.Rectangle[] = [];
+  private healthIcons: Phaser.GameObjects.Rectangle[] = [];
   private pauseButton: PauseButton | null = null;
 
   constructor() {
     super('UIOverlay');
   }
 
-  create() {
-    const { width } = this.scale;
-
-    this.healthTemp.forEach((life) => life.destroy());
-    this.healthTemp = [];
-    this.scoreText?.destroy();
-    this.pauseButton?.destroy();
+  create(): void {
+    this.healthIcons = [];
 
     this.pauseButton = new PauseButton(this);
 
     this.scoreText = this.add
-      .text(width / 2, PADDING, '0', {
+      .text(this.scale.width / 2, PADDING, '0', {
         fontSize: '16px',
         fontFamily: 'monospace',
         color: '#ffffff',
@@ -43,39 +39,24 @@ export class UIOverlay extends Scene {
         LIFE_SIZE,
         0xff0000
       );
-      this.healthTemp.push(lifeTemp);
+      this.healthIcons.push(lifeTemp);
     }
 
-    // Game logic for updating score and health. Game scene should emit events and UI overlay will listen to them.
-    // need to add logic for health pickups, how to calculate score, and game over conditions
-    //
-
-    // const game = this.scene.get('Game');
-    // game.events.on('score-updated', (score: number) => {
-    //   this.scoreText?.setText(score.toString());
-    // });
-    // game.events.on('health-updated', (health: number) => {
-    //   this.healthTemp.forEach((life, index) => {
-    //     life.setAlpha(index < health ? 1 : 0.15);
-    //   });
-    // });
     this.refreshLayout();
 
-    this.events.on('shutdown', () => {
-      this.scale.off('resize');
+    this.scale.on('resize', this.refreshLayout, this);
+
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scale.off('resize', this.refreshLayout, this);
     });
   }
 
-  override update() {
-    this.refreshLayout();
-  }
-
-  private refreshLayout() {
-    const { width } = this.scale;
+  private refreshLayout(): void {
+    const width = this.scale.width;
 
     this.scoreText?.setPosition(width / 2, PADDING);
     this.pauseButton?.setPosition(width - 10 - 24, PADDING + 24);
-    this.healthTemp?.forEach((life, index) => {
+    this.healthIcons?.forEach((life, index) => {
       const lifeX = PADDING + index * (LIFE_SIZE + LIFE_GAP) + LIFE_SIZE / 2;
       life.setPosition(lifeX, PADDING + LIFE_SIZE / 2);
     });

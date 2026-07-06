@@ -1,3 +1,5 @@
+import * as Phaser from 'phaser';
+
 export interface ButtonConfig {
   scene: Phaser.Scene;
   x: number;
