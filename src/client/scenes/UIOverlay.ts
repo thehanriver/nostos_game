@@ -9,7 +9,7 @@ import {
 
 const PADDING = 10;
 const LIFE_GAP = 6;
-const LIFE_SIZE = 16;
+const LIFE_SIZE = 32;
 
 interface UIOverlayData {
   player: Player;
@@ -17,7 +17,7 @@ interface UIOverlayData {
 
 export class UIOverlay extends Scene {
   private scoreText: Phaser.GameObjects.Text | null = null;
-  private healthIcons: Phaser.GameObjects.Rectangle[] = [];
+  private healthIcons: Phaser.GameObjects.Image[] = [];
   private pauseButton: PauseButton | null = null;
 
   private player: Player | null = null;
@@ -26,8 +26,13 @@ export class UIOverlay extends Scene {
     super('UIOverlay');
   }
 
+  preload(): void {
+    this.load.image('Heart', 'assets/Heart.png');
+  }
+
   create(data: UIOverlayData): void {
     this.player = data.player;
+
     this.healthIcons = [];
 
     this.pauseButton = new PauseButton(this);
@@ -76,7 +81,7 @@ export class UIOverlay extends Scene {
     this.healthIcons = [];
 
     for (let i = 0; i < maxHealth; i++) {
-      const icon = this.add.rectangle(0, 0, LIFE_SIZE, LIFE_SIZE, 0xff0000);
+      const icon = this.add.image(0, PADDING + LIFE_SIZE / 2, 'Heart');
 
       this.healthIcons.push(icon);
     }
