@@ -2,16 +2,9 @@ import Phaser from 'phaser';
 import { ResponsiveScene } from './ResponsiveScene';
 
 export class MainMenu extends ResponsiveScene {
-  // background: GameObjects.Image | null = null;
-  // logo: GameObjects.Image | null = null;
-  // title: GameObjects.Text | null = null;
   private bg!: Phaser.GameObjects.Image;
-  private mainMenuText!: Phaser.GameObjects.Text;
+  private mainMenuTitle!: Phaser.GameObjects.Image;
   private startButton!: Phaser.GameObjects.Image;
-  // private startButton!: {
-  //   bg: Phaser.GameObjects.Rectangle;
-  //   text: Phaser.GameObjects.Text;
-  // };
 
   constructor() {
     super('MainMenu');
@@ -20,6 +13,7 @@ export class MainMenu extends ResponsiveScene {
   preload() {
     this.load.image('MainBg', 'MainBg.png');
     this.load.image('StartButton', 'assets/StartBtn.png');
+    this.load.image('Title', 'assets/Title.png');
   }
 
   create(): void {
@@ -33,15 +27,10 @@ export class MainMenu extends ResponsiveScene {
       .setInteractive({ useHandCursor: true })
       .setScale(0.33);
 
-    this.mainMenuText = this.add
-      .text(width / 2, height / 2, 'Main Menu', {
-        fontSize: '48px',
-        fontFamily: 'monospace',
-        color: '#ffffff',
-        letterSpacing: 2,
-        align: 'center',
-      })
-      .setOrigin(0.5);
+    this.mainMenuTitle = this.add
+      .image(width / 2, height * 0.3, 'Title')
+      .setOrigin(0.5)
+      .setScale(0.6);
 
     this.initStartButton();
     this.startResponsiveLayout();
@@ -59,7 +48,7 @@ export class MainMenu extends ResponsiveScene {
 
     this.bg.setPosition(width / 2, height / 2);
 
-    this.mainMenuText.setPosition(width / 2, height / 2);
+    this.mainMenuTitle.setPosition(width / 2, height * 0.3);
 
     this.startButton.setPosition(width / 2, height * 0.75);
     // this.startButton.text.setPosition(width / 2, height * 0.65);
