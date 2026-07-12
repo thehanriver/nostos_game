@@ -1,5 +1,6 @@
 export const Units = {
-  PlayerSize: 32, // Pixels
+  PlayerWidth: 32, // Pixels
+  PlayerHeight: 64, //Pixels
   PlayerMaxSpeed: 320, // Pixels/Second
   PlayerAcceleration: 2600, // Pixels/Second^2
   PlayerDrag: 2200, // Pixels/Second^2

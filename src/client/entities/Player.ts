@@ -3,6 +3,11 @@ import { Units } from '../constants/Units';
 import { CombatEntity } from './CombatEntity';
 import { CombatTeam } from '../combat/damage/CombatTeam';
 
+const PlayerAnims = {
+  IDLE: 'PlayerIdle',
+  FIRE: 'PlayerFire',
+} as const;
+
 type WasdKeys = {
   W: Phaser.Input.Keyboard.Key;
   A: Phaser.Input.Keyboard.Key;
@@ -15,16 +20,27 @@ export class Player extends CombatEntity {
   private wasd: WasdKeys;
   private focusKey: Phaser.Input.Keyboard.Key;
 
-  constructor(scene: Phaser.Scene, x: number, y: number, texture: string) {
-    super(scene, x, y, texture, CombatTeam.Player, Units.PlayerMaxHealth);
+  static readonly TEXTURE_IDLE = 'PlayerIdle';
+  static readonly TEXTURE_FIRE = 'PlayerFire';
 
-    this.setDisplaySize(Units.PlayerSize, Units.PlayerSize);
+  constructor(scene: Phaser.Scene, x: number, y: number) {
+    super(
+      scene,
+      x,
+      y,
+      Player.TEXTURE_IDLE,
+      CombatTeam.Player,
+      Units.PlayerMaxHealth
+    );
+
+    scene.add.existing(this);
+    scene.physics.add.existing(this);
+
+    this.setDisplaySize(Units.PlayerWidth, Units.PlayerHeight);
     this.refreshBody();
-
     this.setCollideWorldBounds(true);
 
     this.cursors = scene.input.keyboard!.createCursorKeys();
-
     this.wasd = scene.input.keyboard!.addKeys({
       W: Phaser.Input.Keyboard.KeyCodes.W,
       A: Phaser.Input.Keyboard.KeyCodes.A,
@@ -35,6 +51,31 @@ export class Player extends CombatEntity {
     this.focusKey = scene.input.keyboard!.addKey(
       Phaser.Input.Keyboard.KeyCodes.SHIFT
     );
+
+    this.createAnims(scene);
+    this.play(PlayerAnims.IDLE);
+  }
+
+  private createAnims(scene: Phaser.Scene) {
+    scene.anims.create({
+      key: PlayerAnims.IDLE,
+      frames: scene.anims.generateFrameNumbers(Player.TEXTURE_IDLE, {
+        start: 0,
+        end: 3,
+      }),
+      frameRate: 8,
+      repeat: -1,
+    });
+
+    scene.anims.create({
+      key: PlayerAnims.FIRE,
+      frames: scene.anims.generateFrameNumbers(Player.TEXTURE_FIRE, {
+        start: 0,
+        end: 3,
+      }),
+      frameRate: 8,
+      repeat: -1,
+    });
   }
 
   override update() {
@@ -63,5 +104,13 @@ export class Player extends CombatEntity {
       : Units.PlayerMaxSpeed;
 
     this.setVelocity(ax * maxSpeed, ay * maxSpeed);
+  }
+
+  playFire() {
+    this.play(PlayerAnims.FIRE, true);
+  }
+
+  stopFire() {
+    this.play(PlayerAnims.IDLE, true);
   }
 }

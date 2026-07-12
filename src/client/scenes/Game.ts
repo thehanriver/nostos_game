@@ -21,12 +21,32 @@ export class Game extends ResponsiveScene {
 
   private enemies!: Phaser.GameObjects.Group;
   private enemyProjectilePool!: ProjectilePool;
+  private background!: Phaser.GameObjects.TileSprite;
 
   constructor() {
     super('Game');
   }
 
+  preload() {
+    this.load.image('ScrollerBg', 'ScrollerBg.png');
+    this.load.image('ProjectileBasic', 'assets/ProjectileBasic.png');
+    this.load.spritesheet('PlayerIdle', 'assets/PlayerIdle.png', {
+      frameWidth: 192,
+      frameHeight: 397,
+    });
+    this.load.spritesheet('PlayerFire', 'assets/PlayerFire.png', {
+      frameWidth: 201,
+      frameHeight: 404,
+    });
+  }
+
   create() {
+    const { width, height } = this.scale;
+
+    this.background = this.add
+      .tileSprite(0, 0, width, height, 'ScrollerBg')
+      .setOrigin(0, 0);
+
     this.grid = this.add.graphics();
 
     this.createPlayer();
@@ -55,12 +75,7 @@ export class Game extends ResponsiveScene {
       Phaser.Input.Keyboard.KeyCodes.SPACE
     );
 
-    this.player = new Player(
-      this,
-      this.scale.width / 2,
-      this.scale.height / 2,
-      'player'
-    );
+    this.player = new Player(this, this.scale.width / 2, this.scale.height / 2);
 
     this.projectilePool = new ProjectilePool(this, 'player-projectile');
     this.playerWeapon = new Weapon({
@@ -102,6 +117,7 @@ export class Game extends ResponsiveScene {
 
   override update(timeMs: number, deltaMs: number): void {
     this.player.update();
+    this.background.tilePositionY -= 0.5;
 
     if (this.fireKey.isDown) {
       this.playerWeapon.tryFire(timeMs, {
@@ -110,6 +126,8 @@ export class Game extends ResponsiveScene {
         ownerId: this.player.getCombatId(),
         team: this.player.getTeam(),
       });
+    } else {
+      this.player.stopFire();
     }
 
     this.enemies.children.forEach((child) => {
