@@ -4,83 +4,86 @@
   padding: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
     Arial, sans-serif;
-  color: #000000;
 }
 
 .app {
-  display: flex;
-  position: relative;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
+  display: grid;
+  place-items: center;
   height: 100vh;
+  min-height: 260px;
   margin: 0;
-  gap: 16px;
+  overflow: hidden;
+  color: #ffffff;
+  background:
+    linear-gradient(rgba(4, 8, 24, 0.35), rgba(4, 8, 24, 0.72)),
+    url('/MainBg.png') center / cover no-repeat;
 }
 
-.snoo {
-  object-fit: contain;
-  width: 50%;
-  max-width: 250px;
-  margin: 0 auto;
-}
-
-.content {
+.splash-card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  width: min(92%, 620px);
+  padding: 20px 24px;
+  gap: 12px;
+  text-align: center;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 18px;
+  background: rgba(3, 8, 25, 0.72);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
 }
 
-.title {
-  font-size: 1.5em;
-  font-weight: bold;
-  text-align: center;
+.game-title {
+  width: min(80%, 360px);
+  max-height: 90px;
+  object-fit: contain;
+}
+
+.greeting {
+  font-size: clamp(1.1rem, 3vw, 1.45rem);
+  font-weight: 700;
 }
 
 .description {
-  font-size: 1em;
-  text-align: center;
-  color: #5c6c74;
+  font-size: clamp(0.9rem, 2.4vw, 1.05rem);
+  color: rgba(255, 255, 255, 0.88);
 }
 
-.code {
-  background-color: #e5ebee;
-  padding: 2px 4px;
-  border-radius: 4px;
-}
-
-.start-button {
-  background-color: #d93900;
-  color: #ffffff;
+.controls {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
   justify-content: center;
-  line-height: 1;
+  gap: 8px;
+  font-size: clamp(0.78rem, 2.2vw, 0.9rem);
+  font-weight: 600;
+  color: #b9d8ff;
+}
+
+.separator {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.play-button {
   border: none;
-  padding: 6px 16px;
-  height: 28px;
-  font-size: 1.1em;
-  border-radius: 12px;
+  border-radius: 999px;
+  padding: 10px 28px;
+  color: #ffffff;
+  background: #d93900;
+  font-size: 1rem;
+  font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  box-shadow: 0 5px 14px rgba(217, 57, 0, 0.35);
 }
 
-.footer {
-  position: absolute;
-  bottom: 16px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 12px;
-  font-size: 0.8em;
-  color: #666666;
+.play-button:hover {
+  background: #f04400;
 }
 
-.docs-link {
-  cursor: pointer;
+.play-button:active {
+  transform: translateY(1px);
 }
 
-.divider {
-  color: rgba(0, 0, 0, 0.1);
+.play-button:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
 }

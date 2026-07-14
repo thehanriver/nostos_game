@@ -7,26 +7,27 @@
       name="viewport"
       content="initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, width=device-width, height=device-height, user-scalable=0"
     />
-    <title>devvit</title>
+    <title>Game</title>
   </head>
   <body class="app">
-    <!-- <img class="snoo" src="/snoo.png" alt="Snoo" /> -->
-    <div class="content">
-      <h1 class="title" id="title"></h1>
+    <main class="splash-card">
+      <img class="game-title" src="/assets/Title.png" alt="Game title" />
+      <p class="greeting" id="greeting">Ready, player?</p>
       <p class="description">
-        Edit <span class="code">src/client/splash.ts</span> to get started.
+        <strong>gametestapp</strong> is an epic Greek odyssey trapped inside a
+        suspiciously unfinished title. Dodge divine chaos, fire back, and
+        survive long enough to become a legend...or at least pass the
+        playtest...
       </p>
-    </div>
-    <div>
-      <button class="start-button" id="start-button">Start</button>
-    </div>
-    <footer class="footer">
-      <div class="docs-link" tabindex="0" id="docs-link">Docss</div>
-      <span class="divider">|</span>
-      <div class="docs-link" tabindex="0" id="playtest-link">r/Devvit</div>
-      <span class="divider">|</span>
-      <div class="docs-link" tabindex="0" id="discord-link">Discord</div>
-    </footer>
+      <p class="controls" aria-label="Game controls">
+        <span>WASD / Arrows</span>
+        <span class="separator" aria-hidden="true">·</span>
+        <span>Space to fire</span>
+      </p>
+      <button class="play-button" id="play-button" type="button">
+        Play Now
+      </button>
+    </main>
     <script type="module" src="splash.ts" defer></script>
   </body>
 </html>
