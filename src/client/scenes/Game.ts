@@ -1,18 +1,26 @@
 import * as Phaser from 'phaser';
 import { Player } from '../entities/Player';
 import { Units } from '../constants/Units';
-import { ProjectilePool } from '../combat/ProjectilePool';
-import { Weapon } from '../combat/Weapon';
-import { TripleShotPattern } from '../combat/patterns/TripleShotPattern';
 import { ResponsiveScene } from './ResponsiveScene';
+import { Enemy } from '../entities/enemy/Enemy';
+import { ChaseTargetMovement } from '../entities/enemy/movement/ChaseTargetMovement';
+import { ProjectilePool } from '../combat/projectiles/ProjectilePool';
+import { Weapon } from '../combat/weapon/Weapon';
+import { SingleShotPattern } from '../combat/weapon/patterns/SingleShotPattern';
+import { TripleShotPattern } from '../combat/weapon/patterns/TripleShotPattern';
+import { CombatCollisionSystem } from '../combat/collision/CombatCollisionSystem';
 
 export class Game extends ResponsiveScene {
+  private grid!: Phaser.GameObjects.Graphics;
+  private combatCollisions!: CombatCollisionSystem;
+
   private player!: Player;
   private projectilePool!: ProjectilePool;
-  private weapon!: Weapon;
+  private playerWeapon!: Weapon;
   private fireKey!: Phaser.Input.Keyboard.Key;
 
-  private grid!: Phaser.GameObjects.Graphics;
+  private enemies!: Phaser.GameObjects.Group;
+  private enemyProjectilePool!: ProjectilePool;
 
   constructor() {
     super('Game');
@@ -20,6 +28,32 @@ export class Game extends ResponsiveScene {
 
   create() {
     this.grid = this.add.graphics();
+
+    this.createPlayer();
+    this.createEnemy();
+
+    this.combatCollisions = new CombatCollisionSystem(this);
+    this.combatCollisions.registerProjectileHits(
+      this.projectilePool,
+      this.enemies
+    );
+    this.combatCollisions.registerProjectileHits(
+      this.enemyProjectilePool,
+      this.player
+    );
+
+    this.bindKeyDown('keydown-ESC', this.pauseGame, this);
+    this.scene.launch('UIOverlay', {
+      player: this.player,
+    });
+
+    this.startResponsiveLayout();
+  }
+
+  createPlayer() {
+    this.fireKey = this.input.keyboard!.addKey(
+      Phaser.Input.Keyboard.KeyCodes.SPACE
+    );
 
     this.player = new Player(
       this,
@@ -29,32 +63,64 @@ export class Game extends ResponsiveScene {
     );
 
     this.projectilePool = new ProjectilePool(this, 'player-projectile');
-    this.weapon = new Weapon({
-      pattern: new TripleShotPattern(),
+    this.playerWeapon = new Weapon({
+      pattern: new TripleShotPattern(15),
       projectilePool: this.projectilePool,
       cooldownMs: Units.PlayerFireCooldownMs,
+      projectile: {
+        speedPxPerSec: Units.PlayerProjectileSpeed,
+        damage: Units.PlayerProjectileDamage,
+        behaviors: [],
+        canDamageOwner: false,
+      },
     });
-
-    this.fireKey = this.input.keyboard!.addKey(
-      Phaser.Input.Keyboard.KeyCodes.SPACE
-    );
-
-    this.bindKeyDown('keydown-ESC', this.pauseGame, this);
-
-    this.scene.launch('UIOverlay');
-
-    this.startResponsiveLayout();
   }
 
-  override update(time: number, _: number): void {
+  createEnemy() {
+    this.enemyProjectilePool = new ProjectilePool(this, 'enemy-projectile');
+
+    this.enemies = this.add.group({ runChildUpdate: false });
+    const enemy = new Enemy(this, 200, 200, 'enemy', {
+      health: 3,
+      target: this.player,
+      movement: new ChaseTargetMovement(120),
+      weapon: new Weapon({
+        name: 'Enemy Single Shot',
+        pattern: new SingleShotPattern(),
+        projectilePool: this.enemyProjectilePool,
+        cooldownMs: 900,
+        projectile: {
+          speedPxPerSec: Units.EnemyProjectileSpeed,
+          damage: Units.EnemyProjectileDamage,
+          behaviors: [],
+          canDamageOwner: false,
+        },
+      }),
+    });
+    this.enemies.add(enemy);
+  }
+
+  override update(timeMs: number, deltaMs: number): void {
     this.player.update();
 
     if (this.fireKey.isDown) {
-      this.weapon.tryFire(time, {
+      this.playerWeapon.tryFire(timeMs, {
         origin: new Phaser.Math.Vector2(this.player.x, this.player.y),
         direction: new Phaser.Math.Vector2(0, -1),
+        ownerId: this.player.getCombatId(),
+        team: this.player.getTeam(),
       });
     }
+
+    this.enemies.children.forEach((child) => {
+      const enemy = child as Enemy;
+
+      if (enemy.active) {
+        enemy.update(timeMs, deltaMs);
+      }
+
+      return true;
+    });
   }
 
   protected override refreshLayout(): void {

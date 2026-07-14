@@ -1,5 +1,7 @@
 import * as Phaser from 'phaser';
 import { Units } from '../constants/Units';
+import { CombatEntity } from './CombatEntity';
+import { CombatTeam } from '../combat/damage/CombatTeam';
 
 type WasdKeys = {
   W: Phaser.Input.Keyboard.Key;
@@ -8,16 +10,13 @@ type WasdKeys = {
   D: Phaser.Input.Keyboard.Key;
 };
 
-export class Player extends Phaser.Physics.Arcade.Sprite {
+export class Player extends CombatEntity {
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
   private wasd: WasdKeys;
   private focusKey: Phaser.Input.Keyboard.Key;
 
   constructor(scene: Phaser.Scene, x: number, y: number, texture: string) {
-    super(scene, x, y, texture);
-
-    scene.add.existing(this);
-    scene.physics.add.existing(this);
+    super(scene, x, y, texture, CombatTeam.Player, Units.PlayerMaxHealth);
 
     this.setDisplaySize(Units.PlayerSize, Units.PlayerSize);
     this.refreshBody();

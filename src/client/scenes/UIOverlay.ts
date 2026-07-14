@@ -1,21 +1,33 @@
 import * as Phaser from 'phaser';
 import { Scene } from 'phaser';
 import { PauseButton } from '../utils/Button';
+import { Player } from '../entities/Player';
+import {
+  CombatEntityEvents,
+  HealthChangedEvent,
+} from '../entities/CombatEntity';
 
 const PADDING = 10;
 const LIFE_GAP = 6;
 const LIFE_SIZE = 16;
+
+interface UIOverlayData {
+  player: Player;
+}
 
 export class UIOverlay extends Scene {
   private scoreText: Phaser.GameObjects.Text | null = null;
   private healthIcons: Phaser.GameObjects.Rectangle[] = [];
   private pauseButton: PauseButton | null = null;
 
+  private player: Player | null = null;
+
   constructor() {
     super('UIOverlay');
   }
 
-  create(): void {
+  create(data: UIOverlayData): void {
+    this.player = data.player;
     this.healthIcons = [];
 
     this.pauseButton = new PauseButton(this);
@@ -30,17 +42,14 @@ export class UIOverlay extends Scene {
       })
       .setOrigin(0.5, 0);
 
-    for (let i = 0; i < 3; i++) {
-      const lifeX = PADDING + i * (LIFE_SIZE + LIFE_GAP) + LIFE_SIZE / 2;
-      const lifeTemp = this.add.rectangle(
-        lifeX,
-        PADDING + LIFE_SIZE / 2,
-        LIFE_SIZE,
-        LIFE_SIZE,
-        0xff0000
-      );
-      this.healthIcons.push(lifeTemp);
-    }
+    this.createHealthIcons(this.player.getMaxHealth());
+    this.updateHealthIcons(this.player.getHealth());
+
+    this.player.on(
+      CombatEntityEvents.HealthChanged,
+      this.handleHealthChanged,
+      this
+    );
 
     this.refreshLayout();
 
@@ -48,6 +57,38 @@ export class UIOverlay extends Scene {
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off('resize', this.refreshLayout, this);
+
+      this.player?.off(
+        CombatEntityEvents.HealthChanged,
+        this.handleHealthChanged,
+        this
+      );
+
+      this.player = null;
+    });
+  }
+
+  private createHealthIcons(maxHealth: number): void {
+    for (const icon of this.healthIcons) {
+      icon.destroy();
+    }
+
+    this.healthIcons = [];
+
+    for (let i = 0; i < maxHealth; i++) {
+      const icon = this.add.rectangle(0, 0, LIFE_SIZE, LIFE_SIZE, 0xff0000);
+
+      this.healthIcons.push(icon);
+    }
+  }
+
+  private handleHealthChanged(event: HealthChangedEvent): void {
+    this.updateHealthIcons(event.health);
+  }
+
+  private updateHealthIcons(health: number): void {
+    this.healthIcons.forEach((icon, index) => {
+      icon.setVisible(index < health);
     });
   }
 
@@ -56,6 +97,7 @@ export class UIOverlay extends Scene {
 
     this.scoreText?.setPosition(width / 2, PADDING);
     this.pauseButton?.setPosition(width - 10 - 24, PADDING + 24);
+
     this.healthIcons?.forEach((life, index) => {
       const lifeX = PADDING + index * (LIFE_SIZE + LIFE_GAP) + LIFE_SIZE / 2;
       life.setPosition(lifeX, PADDING + LIFE_SIZE / 2);

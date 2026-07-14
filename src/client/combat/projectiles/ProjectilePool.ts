@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { Projectile } from '../entities/Projectile';
+import { Projectile } from '../../entities/Projectile';
 
 export class ProjectilePool {
   private readonly group: Phaser.Physics.Arcade.Group;
