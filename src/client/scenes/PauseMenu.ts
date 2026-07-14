@@ -1,89 +1,86 @@
 import * as Phaser from 'phaser';
-import { Button, makeButton } from '../utils/Button';
 import { ResponsiveScene } from './ResponsiveScene';
 
 interface PauseData {
   gameOver?: boolean;
 }
 
-export class PauseMenu extends ResponsiveScene {
-  private transparentOverlay!: Phaser.GameObjects.Rectangle;
-  private pauseText!: Phaser.GameObjects.Text;
-  private scoreText: Phaser.GameObjects.Text | null = null;
+const BUTTON_CENTER_Y_RATIO = 0.55;
+const BUTTON_GAP = 80;
+const PAUSED_STATUS_Y_RATIO = 0.2;
+const GAME_OVER_STATUS_Y_RATIO = 0.25;
+const GAME_OVER_SCORE_Y_RATIO = 0.42;
+const GAME_OVER_RESTART_Y_RATIO = 0.6;
 
-  private resumeButton: Button | null = null;
-  private exitButton: Button | null = null;
-  private restartButton: Button | null = null;
+export class PauseMenu extends ResponsiveScene {
+  private isGameOver = false;
+  private transparentOverlay!: Phaser.GameObjects.Rectangle;
+  private scoreText!: Phaser.GameObjects.Text;
+  private status!: Phaser.GameObjects.Image;
+
+  private resumeButton!: Phaser.GameObjects.Image;
+  private exitButton!: Phaser.GameObjects.Image;
+  private restartButton!: Phaser.GameObjects.Image;
 
   constructor() {
     super('PauseMenu');
   }
 
+  preload() {
+    this.load.image('GameOver', 'assets/GameOver.png');
+    this.load.image('Paused', 'assets/Paused.png');
+    this.load.image('Resume', 'assets/Resume.png');
+    this.load.image('Exit', 'assets/Exit.png');
+    this.load.image('Restart', 'assets/Restart.png');
+  }
   create(data: PauseData): void {
     const { width, height } = this.scale;
-    const isGameOver = data.gameOver ?? false;
+    this.isGameOver = data.gameOver ?? false;
 
     this.transparentOverlay = this.add
       .rectangle(width / 2, height / 2, width, height, 0x000000, 0.5)
       .setDepth(0);
 
-    this.pauseText = this.add
-      .text(width / 2, height * 0.3, isGameOver ? 'Game Over' : 'Paused', {
-        fontSize: '48px',
-        fontFamily: 'monospace',
-        color: '#ffffff',
-        letterSpacing: 2,
-        align: 'center',
-      })
-      .setOrigin(0.5)
-      .setDepth(1);
+    if (this.isGameOver) {
+      this.status = this.add
+        .image(width / 2, height * GAME_OVER_STATUS_Y_RATIO, 'GameOver')
+        .setScale(0.5);
 
-    if (isGameOver) {
       this.scoreText = this.add
-        .text(width / 2, height * 0.4, 'SCORE PLACEHOLDER', {
-          fontSize: '36px',
-          fontFamily: 'monospace',
-          color: '#ffffff',
-          letterSpacing: 2,
-          align: 'center',
-        })
+        .text(
+          width / 2,
+          height * GAME_OVER_SCORE_Y_RATIO,
+          'SCORE PLACEHOLDER',
+          {
+            fontSize: '36px',
+            fontFamily: 'monospace',
+            color: '#ffffff',
+            letterSpacing: 2,
+            align: 'center',
+          }
+        )
         .setOrigin(0.5);
 
-      this.restartButton = makeButton({
-        scene: this,
-        x: width / 2,
-        y: height * 0.5,
-        label: 'Restart',
-        bgColor: 0x00ff00,
-        textColor: 0x000000,
-        callback: () => {
-          this.exitToMainMenu();
-        },
-      });
+      this.restartButton = this.add
+        .image(width / 2, height * GAME_OVER_RESTART_Y_RATIO, 'Restart')
+        .setScale(0.4);
+      this.configureButton(this.restartButton, () => this.exitToMainMenu());
     } else {
-      this.resumeButton = makeButton({
-        scene: this,
-        x: width / 2,
-        y: height * 0.5,
-        label: 'Resume',
-        bgColor: 0x00ff00,
-        textColor: 0x000000,
-        callback: () => {
-          this.resumeGame();
-        },
-      });
+      const buttonCenterY = height * BUTTON_CENTER_Y_RATIO;
 
-      this.exitButton = makeButton({
-        scene: this,
-        x: width / 2,
-        y: height * 0.6,
-        label: 'Exit',
-        bgColor: 0xff0000,
-        textColor: 0xffffff,
-        callback: () => {
-          this.exitToMainMenu();
-        },
-      });
+      this.status = this.add
+        .image(width / 2, height * PAUSED_STATUS_Y_RATIO, 'Paused')
+        .setScale(0.5);
+
+      this.resumeButton = this.add
+        .image(width / 2, buttonCenterY - BUTTON_GAP / 2, 'Resume')
+        .setScale(0.33);
+      this.configureButton(this.resumeButton, () => this.resumeGame());
+
+      this.exitButton = this.add
+        .image(width / 2, buttonCenterY + BUTTON_GAP / 2, 'Exit')
+        .setScale(0.33);
+      this.configureButton(this.exitButton, () => this.exitToMainMenu());
     }
 
     this.bindKeyDown('keydown-ESC', this.handleEsc, this);
@@ -99,22 +96,39 @@ export class PauseMenu extends ResponsiveScene {
     this.transparentOverlay.setPosition(width / 2, height / 2);
     this.transparentOverlay.setSize(width, height);
 
-    this.pauseText.setPosition(width / 2, height * 0.3);
-    this.scoreText?.setPosition(width / 2, height * 0.4);
+    this.status?.setPosition(
+      width / 2,
+      height *
+        (this.isGameOver ? GAME_OVER_STATUS_Y_RATIO : PAUSED_STATUS_Y_RATIO)
+    );
+    this.scoreText?.setPosition(width / 2, height * GAME_OVER_SCORE_Y_RATIO);
 
-    this.resumeButton?.bg.setPosition(width / 2, height * 0.5);
-    this.resumeButton?.text.setPosition(width / 2, height * 0.5);
+    const buttonCenterY = height * BUTTON_CENTER_Y_RATIO;
 
-    this.exitButton?.bg.setPosition(width / 2, height * 0.6);
-    this.exitButton?.text.setPosition(width / 2, height * 0.6);
+    this.resumeButton?.setPosition(width / 2, buttonCenterY - BUTTON_GAP / 2);
+    this.exitButton?.setPosition(width / 2, buttonCenterY + BUTTON_GAP / 2);
 
-    this.restartButton?.bg.setPosition(width / 2, height * 0.5);
-    this.restartButton?.text.setPosition(width / 2, height * 0.5);
+    this.restartButton?.setPosition(
+      width / 2,
+      height * GAME_OVER_RESTART_Y_RATIO
+    );
   }
 
   private handleEsc = (): void => {
-    this.resumeGame();
+    if (!this.isGameOver) {
+      this.resumeGame();
+    }
   };
+
+  private configureButton(
+    button: Phaser.GameObjects.Image,
+    onClick: () => void
+  ): void {
+    button.setInteractive({ useHandCursor: true });
+    button.on('pointerover', () => button.setTint(0x8d8e8f));
+    button.on('pointerout', () => button.clearTint());
+    button.on('pointerdown', onClick);
+  }
 
   private resumeGame(): void {
     this.scene.stop('PauseMenu');

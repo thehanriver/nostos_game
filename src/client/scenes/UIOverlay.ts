@@ -82,7 +82,7 @@ export class UIOverlay extends Scene {
 
     for (let i = 0; i < maxHealth; i++) {
       const icon = this.add.image(0, PADDING + LIFE_SIZE / 2, 'Heart');
-
+      icon.setDisplaySize(LIFE_SIZE, LIFE_SIZE);
       this.healthIcons.push(icon);
     }
   }

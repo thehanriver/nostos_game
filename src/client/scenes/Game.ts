@@ -9,6 +9,7 @@ import { Weapon } from '../combat/weapon/Weapon';
 import { SingleShotPattern } from '../combat/weapon/patterns/SingleShotPattern';
 import { TripleShotPattern } from '../combat/weapon/patterns/TripleShotPattern';
 import { CombatCollisionSystem } from '../combat/collision/CombatCollisionSystem';
+import { CombatEntityEvents } from '../entities/CombatEntity';
 
 export class Game extends ResponsiveScene {
   private grid!: Phaser.GameObjects.Graphics;
@@ -50,6 +51,7 @@ export class Game extends ResponsiveScene {
     this.grid = this.add.graphics();
 
     this.createPlayer();
+    this.player.once(CombatEntityEvents.Died, this.handlePlayerDeath, this);
     this.createEnemy();
 
     this.combatCollisions = new CombatCollisionSystem(this);
@@ -65,6 +67,10 @@ export class Game extends ResponsiveScene {
     this.bindKeyDown('keydown-ESC', this.pauseGame, this);
     this.scene.launch('UIOverlay', {
       player: this.player,
+    });
+
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.player?.off(CombatEntityEvents.Died, this.handlePlayerDeath, this);
     });
 
     this.startResponsiveLayout();
@@ -116,8 +122,13 @@ export class Game extends ResponsiveScene {
   }
 
   override update(timeMs: number, deltaMs: number): void {
-    this.player.update();
     this.background.tilePositionY -= 0.5;
+
+    if (!this.player.active || this.player.isDead()) {
+      return;
+    }
+
+    this.player.update();
 
     if (this.fireKey.isDown) {
       this.playerWeapon.tryFire(timeMs, {
@@ -155,6 +166,11 @@ export class Game extends ResponsiveScene {
   private pauseGame(): void {
     this.scene.pause('Game');
     this.scene.launch('PauseMenu', { gameOver: false });
+  }
+
+  private handlePlayerDeath(): void {
+    this.scene.pause('Game');
+    this.scene.launch('PauseMenu', { gameOver: true });
   }
 
   private drawGrid(width: number, height: number): void {
