@@ -1,6 +1,6 @@
 # GameTestApp
 
-GameTestApp is a Greek-mythology arcade survival shooter with an intentionally plain, suspiciously unfinished name. Dodge dense enemy patterns, build an increasingly ridiculous weapon, defeat mythological bosses, and compete for a Reddit-wide high score.
+GameTestApp is a Greek-mythology arcade survival shooter. Dodge dense enemy patterns, fight enemies with increasingly ridiculous weapons, defeat mythological bosses, and compete for a Reddit-wide high score.
 
 Built for a Devvit game competition and designed to run directly inside Reddit.
 
@@ -24,7 +24,7 @@ Built for a Devvit game competition and designed to run directly inside Reddit.
 
 ## Features
 
-- Continuous auto-fire arcade combat
+- Continuous arcade combat
 - Keyboard, mouse/touch movement, and mobile Dash controls
 - Dash invulnerability frames, cooldown indicator, and visual trail
 - Player damage invulnerability to prevent repeated collision damage
@@ -53,13 +53,13 @@ Standard enemies, elites, and bosses have separate health, scoring, spawn, and w
 
 - Hydra appears as the first boss.
 - Later bosses use randomized appearances and weapon combinations.
-- The secret boss `???` can appear after Hydra and is guaranteed if its initial roll is missed long enough.
+- The secret boss `???` can appear after Hydra and is guaranteed if its initial roll is missed long enough, i.e. seven bosses.
 - `???` uses all weapon families, has a two-stage fight, and pauses at 240 health before beginning phase two.
 - Defeating `???` awards 100,000 points and drops an ascended set of upgrades capable of exceeding the normal player caps once per run.
 
-## Pickups and Builds
+## Pickups
 
-Ten pickups support different build directions:
+Ten pickups support the player as the difficulty gets harder:
 
 - Health restoration
 - Damage
@@ -79,11 +79,7 @@ Completed upgrades are removed from the normal drop pool. The secret-boss reward
 - Standards, elites, regular bosses, and `???` award different score values.
 - Personal bests are tied to the authenticated Reddit username.
 - A global top-ten leaderboard is available from the Main Menu.
-- Lower scores never overwrite an existing personal best.
 - Score submissions use expiring, single-use, username-bound run IDs.
-- The server rejects replayed runs and scores that are implausible for the recorded run duration.
-
-Because gameplay executes in the client, these checks discourage casual request spoofing but are not equivalent to fully server-authoritative simulation.
 
 ## Controls
 
@@ -154,4 +150,9 @@ The competition build focuses on a complete, replayable survival run. The archit
 
 ## Credits
 
-Created with Phaser and Devvit. Add final art, audio, playtesting, and contributor credits here before submission.
+Created with Phaser and Devvit. 
+
+Audio used from:
+
+https://tommusic.itch.io/free-fantasy-200-sfx-pack?download
+https://ci.itch.io/400-sounds-pack
