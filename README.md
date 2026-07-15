@@ -1,26 +1,31 @@
-# GameTestApp
+# Nostos The Game
 
-GameTestApp is a Greek-mythology arcade survival shooter. Dodge dense enemy patterns, fight enemies with increasingly ridiculous weapons, defeat mythological bosses, and compete for a Reddit-wide high score.
+Nostos The Game is a Greek-mythology arcade survival shooter. Dodge dense enemy patterns, fight enemies with increasingly ridiculous weapons, defeat mythological bosses, and compete for a Reddit-wide high score.
 
 Built for a Devvit game competition and designed to run directly inside Reddit.
 
 ## Screenshots
 
-<!-- Replace these placeholders with final screenshots before submission. -->
+![Gameplay1](docs/Gameplay1.png)
+![Gameplay2](docs/Gameplay2.png)
+![Gameplay3](docs/Gameplay3.png)
+![Leaderboard](docs/Leaderboard.png)
 
-### Main Menu
+### Main Menu Game Desktop
 
-<!-- ![Main Menu](docs/screenshots/main-menu.png) -->
+![Main Menu](docs/NostosMain.png)
 
-### Gameplay
+### Main Menu Game Mobile
 
-<!-- ![Gameplay](docs/screenshots/gameplay.png) -->
+![Main Menu](docs/NostosMobileMain.png)
+
+### Mobile Gameplay
+
+![Gameplay](docs/NostosMobile1.png)
 
 ### Boss Encounter
 
-<!-- ![Boss Encounter](docs/screenshots/boss.png) -->
-
-> Suggested captures: the Main Menu with personal best, a busy mid-run combat scene, the Hydra warning, and the `???` encounter. Create `docs/screenshots/` and replace the placeholder images when ready.
+![Boss Encounter](docs/NostosGame1.png)
 
 ## Features
 
@@ -150,7 +155,7 @@ The competition build focuses on a complete, replayable survival run. The archit
 
 ## Credits
 
-Created with Phaser and Devvit. 
+Created with Phaser and Devvit.
 
 Audio used from:
 
