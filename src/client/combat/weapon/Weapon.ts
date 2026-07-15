@@ -8,6 +8,9 @@ type WeaponOptions = {
   projectilePool: ProjectilePool;
   projectile: ProjectileConfig;
   cooldownMs: number;
+  initialDelayMs?: number;
+  onFire?: () => void;
+  maxFires?: number;
   name?: string;
 };
 
@@ -20,6 +23,11 @@ export class Weapon {
   private readonly projectilePool: ProjectilePool;
   private readonly projectile: ProjectileConfig;
   private readonly cooldownMs: number;
+  private readonly initialDelayMs: number;
+  private hasInitialized = false;
+  private readonly onFire: (() => void) | undefined;
+  private readonly maxFires: number;
+  private firesCompleted = 0;
 
   constructor(options: WeaponOptions) {
     this.name = options.name;
@@ -27,12 +35,26 @@ export class Weapon {
     this.projectilePool = options.projectilePool;
     this.projectile = options.projectile;
     this.cooldownMs = options.cooldownMs;
+    this.initialDelayMs = options.initialDelayMs ?? 0;
+    this.onFire = options.onFire;
+    this.maxFires = options.maxFires ?? Number.POSITIVE_INFINITY;
   }
 
   tryFire(timeMs: number, context: FireContext): void {
+    if (this.firesCompleted >= this.maxFires) {
+      return;
+    }
+
+    if (!this.hasInitialized) {
+      this.hasInitialized = true;
+      this.nextFireTimeMs = timeMs + this.initialDelayMs;
+    }
+
     if (timeMs < this.nextFireTimeMs) {
       return;
     }
+
+    let fired = false;
 
     for (const shot of this.pattern.createShots(context)) {
       const projectile = this.projectilePool.acquire(
@@ -47,14 +69,24 @@ export class Weapon {
       projectile.configure(
         shot.direction,
         this.projectile.speedPxPerSec,
-        this.projectile.behaviors,
+        shot.behaviors ?? this.projectile.behaviors,
         {
           damage: this.projectile.damage,
           ownerId: context.ownerId,
           team: context.team,
           canDamageOwner: this.projectile.canDamageOwner ?? false,
-        }
+        },
+        this.projectile.texture,
+        this.projectile.tint,
+        this.projectile.tintFill,
+        this.projectile.lifetimeMs
       );
+      fired = true;
+    }
+
+    if (fired) {
+      this.firesCompleted += 1;
+      this.onFire?.();
     }
 
     this.nextFireTimeMs = timeMs + this.cooldownMs;

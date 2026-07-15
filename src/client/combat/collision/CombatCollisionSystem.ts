@@ -1,9 +1,15 @@
 import * as Phaser from 'phaser';
 import { ProjectilePool } from '../projectiles/ProjectilePool';
 import { Projectile } from '../../entities/Projectile';
-import { isDamageable } from '../damage/Damageable';
+import { Damageable, isDamageable } from '../damage/Damageable';
+import { CombatTeam } from '../damage/CombatTeam';
+import { playImpactBurst } from '../../effects/CombatEffects';
+import { Player } from '../../entities/Player';
+import { Enemy } from '../../entities/enemy/Enemy';
 
 export class CombatCollisionSystem {
+  private nextHitSoundAtMs = 0;
+
   constructor(private readonly scene: Phaser.Scene) {}
 
   registerProjectileHits(
@@ -21,15 +27,6 @@ export class CombatCollisionSystem {
 
   private handleProjectileHit: Phaser.Types.Physics.Arcade.ArcadePhysicsCallback =
     (object1, object2): void => {
-      console.log('[CombatCollision] Overlap callback', {
-        object1,
-        object2,
-        object1Constructor: object1?.constructor?.name,
-        object2Constructor: object2?.constructor?.name,
-        object1IsProjectile: object1 instanceof Projectile,
-        object2IsDamageable: isDamageable(object2),
-      });
-
       const projectile =
         object1 instanceof Projectile
           ? object1
@@ -44,12 +41,10 @@ export class CombatCollisionSystem {
           : null;
 
       if (!projectile) {
-        console.warn('[CombatCollision] Projectile is inactive');
         return;
       }
 
       if (!target) {
-        console.warn('[CombatCollision] Target is already dead');
         return;
       }
 
@@ -61,7 +56,66 @@ export class CombatCollisionSystem {
         return;
       }
 
-      target.takeDamage(projectile.getDamageSource());
+      const damageSource = projectile.getDamageSource();
+      this.playHitSound(target, projectile);
+      target.takeDamage(damageSource);
+      playImpactBurst(
+        this.scene,
+        projectile.x,
+        projectile.y,
+        damageSource.team === CombatTeam.Player ? 0xffd66b : 0xff5a5f
+      );
       projectile.release();
     };
+
+  private playHitSound(
+    target: Damageable,
+    projectile: Projectile
+  ): void {
+    if (this.scene.time.now < this.nextHitSoundAtMs) {
+      return;
+    }
+    this.nextHitSoundAtMs = this.scene.time.now + 120;
+
+    if (target instanceof Player) {
+      const fireProjectile =
+        projectile.texture.key === 'ProjectileFan' ||
+        projectile.texture.key === 'ProjectileSpiral';
+      this.scene.sound.play(
+        fireProjectile ? 'PlayerDamageFire' : 'PlayerDamage',
+        { volume: 0.4 }
+      );
+      return;
+    }
+
+    if (!(target instanceof Enemy)) {
+      return;
+    }
+
+    if (target.texture.key === 'Hydra') {
+      this.scene.sound.play('ChimeraDamage', { volume: 0.32, rate: 0.72 });
+      return;
+    }
+
+    if (target.texture.key === 'SecretBoss') {
+      this.scene.sound.play('ChimeraDamage', { volume: 0.36, rate: 0.52 });
+      return;
+    }
+
+    if (target.texture.key === 'Trojan') {
+      this.scene.sound.play('DefaultHit', { volume: 0.3, rate: 0.84 });
+      return;
+    }
+
+    const enemyHitSounds: Readonly<Record<string, string>> = {
+      SkeletonWarrior: 'SkeletonDamage',
+      Harpy: 'HarpyDamage',
+      Siren: 'SirenDamage',
+      Chimera: 'ChimeraDamage',
+      PotHead: 'PotHeadDamage',
+    };
+    this.scene.sound.play(enemyHitSounds[target.texture.key] ?? 'DefaultHit', {
+      volume: 0.28,
+    });
+  }
 }
