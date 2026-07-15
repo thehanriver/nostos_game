@@ -4,6 +4,10 @@ Nostos The Game is a lightweight, Greek-mythology arcade survival shooter that's
 
 **Note:** This game was created primarily for Reddit's Devvit Hackathon. We plan to develop it into a standalone game with additional features, enemies, weapons, and much more!
 
+## Gameplay Demo
+
+[Watch the Nostos gameplay demo on YouTube](https://www.youtube.com/watch?v=LCt4P-mGqaw)
+
 ## Screenshots
 
 ![Gameplay1](docs/Gameplay1.png)
