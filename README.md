@@ -1,8 +1,8 @@
 # Nostos The Game
 
-Nostos The Game is a Greek-mythology arcade survival shooter. Dodge dense enemy patterns, fight enemies with increasingly ridiculous weapons, defeat mythological bosses, and compete for a Reddit-wide high score.
+Nostos The Game is a lightweight, Greek-mythology arcade survival shooter that's built with Phaser. Its main aim was to mimic the old charm arcade games have from the 80s and 90s. Try to survive as long as you can...if you can. Go with the blessing of the Gods and complete your Nostos!
 
-Built for a Devvit game competition and designed to run directly inside Reddit.
+**Note:** This game was created primarily for Reddit's Devvit Hackathon. We plan to develop it into a standalone game with additional features, enemies, weapons, and much more!
 
 ## Screenshots
 
@@ -58,7 +58,7 @@ Standard enemies, elites, and bosses have separate health, scoring, spawn, and w
 
 - Hydra appears as the first boss.
 - Later bosses use randomized appearances and weapon combinations.
-- The secret boss `???` can appear after Hydra and is guaranteed if its initial roll is missed long enough, i.e. seven bosses.
+- The secret boss `???` can appear after Hydra and is guaranteed to appear by the seventh boss encounter if earlier rolls fail.
 - `???` uses all weapon families, has a two-stage fight, and pauses at 240 health before beginning phase two.
 - Defeating `???` awards 100,000 points and drops an ascended set of upgrades capable of exceeding the normal player caps once per run.
 
@@ -81,7 +81,7 @@ Completed upgrades are removed from the normal drop pool. The secret-boss reward
 
 ## Scoring and Leaderboard
 
-- Standards, elites, regular bosses, and `???` award different score values.
+- Standard enemies, elites, regular bosses, and `???` award different score values.
 - Personal bests are tied to the authenticated Reddit username.
 - A global top-ten leaderboard is available from the Main Menu.
 - Score submissions use expiring, single-use, username-bound run IDs.
@@ -116,7 +116,15 @@ The Main Menu includes a responsive Bestiary and Pickup Guide. It shows enemy ro
 
 ## Development
 
-Node.js 22 is required.
+- Node.js 22 or newer
+- A Reddit account enrolled in the Developer Platform
+- Devvit CLI access
+- A test subreddit where you are a moderator
+
+Nostos can be built locally, but complete gameplay testing requires a Devvit
+playtest running inside Reddit. Authentication, Redis persistence, leaderboard
+features, custom posts, and server routes depend on the Reddit Developer
+Platform.
 
 ```bash
 npm install
