@@ -18,7 +18,7 @@ export abstract class CombatEntity
   implements Damageable
 {
   private readonly combatId = Phaser.Math.RND.uuid();
-  private readonly maxHealth: number;
+  private maxHealth: number;
   private health: number;
 
   protected constructor(
@@ -52,6 +52,37 @@ export abstract class CombatEntity
 
   getMaxHealth(): number {
     return this.maxHealth;
+  }
+
+  heal(amount: number): void {
+    if (this.isDead() || amount <= 0) {
+      return;
+    }
+
+    const previousHealth = this.health;
+    this.health = Math.min(this.maxHealth, this.health + amount);
+
+    if (this.health !== previousHealth) {
+      this.emit(CombatEntityEvents.HealthChanged, {
+        health: this.health,
+        maxHealth: this.maxHealth,
+      } satisfies HealthChangedEvent);
+    }
+  }
+
+  increaseMaxHealth(amount: number, fullyHeal = false): void {
+    if (this.isDead() || amount <= 0) {
+      return;
+    }
+
+    this.maxHealth += amount;
+    this.health = fullyHeal
+      ? this.maxHealth
+      : Math.min(this.maxHealth, this.health + amount);
+    this.emit(CombatEntityEvents.HealthChanged, {
+      health: this.health,
+      maxHealth: this.maxHealth,
+    } satisfies HealthChangedEvent);
   }
 
   canBeDamagedBy(source: DamageSource): boolean {

@@ -1,9 +1,11 @@
 import * as Phaser from 'phaser';
 import { ResponsiveScene } from './ResponsiveScene';
+import { formatScore, SCORE_TEXT_STYLE } from '../utils/ScoreText';
 
-interface PauseData {
+type PauseData = {
   gameOver?: boolean;
-}
+  score?: number;
+};
 
 const BUTTON_CENTER_Y_RATIO = 0.55;
 const BUTTON_GAP = 80;
@@ -50,21 +52,15 @@ export class PauseMenu extends ResponsiveScene {
         .text(
           width / 2,
           height * GAME_OVER_SCORE_Y_RATIO,
-          'SCORE PLACEHOLDER',
-          {
-            fontSize: '36px',
-            fontFamily: 'monospace',
-            color: '#ffffff',
-            letterSpacing: 2,
-            align: 'center',
-          }
+          formatScore(data.score ?? 0),
+          SCORE_TEXT_STYLE
         )
         .setOrigin(0.5);
 
       this.restartButton = this.add
         .image(width / 2, height * GAME_OVER_RESTART_Y_RATIO, 'Restart')
         .setScale(0.4);
-      this.configureButton(this.restartButton, () => this.exitToMainMenu());
+      this.configureButton(this.restartButton, () => this.restartGame());
     } else {
       const buttonCenterY = height * BUTTON_CENTER_Y_RATIO;
 
@@ -140,5 +136,11 @@ export class PauseMenu extends ResponsiveScene {
     this.scene.stop('Game');
     this.scene.start('MainMenu');
     this.scene.stop('PauseMenu');
+  }
+
+  private restartGame(): void {
+    this.scene.stop('UIOverlay');
+    this.scene.stop('Game');
+    this.scene.start('Game');
   }
 }

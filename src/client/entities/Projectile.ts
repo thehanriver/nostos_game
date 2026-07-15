@@ -6,10 +6,14 @@ import { DamageSource } from '../combat/damage/DamageSource';
 import { Damageable } from '../combat/damage/Damageable';
 
 export type ProjectileConfig = {
+  texture?: string;
   speedPxPerSec: number;
   damage: number;
   behaviors: ProjectileBehavior[];
   canDamageOwner?: boolean;
+  tint?: number;
+  tintFill?: boolean;
+  lifetimeMs?: number;
 };
 
 export class Projectile extends Phaser.Physics.Arcade.Sprite {
@@ -21,6 +25,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
   };
 
   private behaviors: ProjectileBehavior[] = [];
+  private expiresAtMs = Number.POSITIVE_INFINITY;
 
   constructor(scene: Phaser.Scene, x: number, y: number, texture: string) {
     super(scene, x, y, texture);
@@ -28,6 +33,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
 
   reset(x: number, y: number): void {
     this.behaviors = [];
+    this.expiresAtMs = Number.POSITIVE_INFINITY;
 
     this.damageSource = {
       damage: 0,
@@ -37,6 +43,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
     };
 
     this.setVelocity(0, 0);
+    this.clearTint();
     this.enableBody(true, x, y, true, true);
 
     this.setDisplaySize(Units.PlayerProjectileSize, Units.PlayerProjectileSize);
@@ -48,7 +55,11 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
     direction: Phaser.Math.Vector2,
     speedPxPerSec: number,
     behaviors: readonly ProjectileBehavior[],
-    damageSource: DamageSource
+    damageSource: DamageSource,
+    texture?: string,
+    tint?: number,
+    tintFill = false,
+    lifetimeMs?: number
   ): void {
     const normalizedDirection = direction.clone();
 
@@ -60,6 +71,31 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
     normalizedDirection.normalize();
 
     this.behaviors = [...behaviors];
+    this.expiresAtMs =
+      lifetimeMs === undefined
+        ? Number.POSITIVE_INFINITY
+        : this.scene.time.now + lifetimeMs;
+
+    if (texture) {
+      this.setTexture(texture);
+      this.setDisplaySize(
+        damageSource.team === CombatTeam.Player
+          ? Units.PlayerProjectileSize
+          : Units.EnemyProjectileSize,
+        damageSource.team === CombatTeam.Player
+          ? Units.PlayerProjectileSize
+          : Units.EnemyProjectileSize
+      );
+      this.refreshBody();
+    }
+
+    if (tint !== undefined) {
+      if (tintFill) {
+        this.setTint(tint).setTintMode(Phaser.TintModes.FILL);
+      } else {
+        this.setTint(tint);
+      }
+    }
 
     this.damageSource = {
       damage: damageSource.damage,
@@ -109,6 +145,11 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
 
   override preUpdate(time: number, delta: number) {
     super.preUpdate(time, delta);
+
+    if (time >= this.expiresAtMs) {
+      this.release();
+      return;
+    }
 
     for (const behavior of this.behaviors) {
       behavior.update(this, time, delta);
