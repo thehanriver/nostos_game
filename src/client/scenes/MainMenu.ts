@@ -188,7 +188,7 @@ export class MainMenu extends ResponsiveScene {
     this.bg.setPosition(width / 2, height / 2);
     this.bg.setScale(Math.max(width / this.bg.width, height / this.bg.height));
 
-    this.mainMenuTitle.setPosition(width / 2, height * 0.22);
+    this.mainMenuTitle.setPosition(width / 2, height * 0.19);
     const titleWidth = Math.min(this.mainMenuTitle.width * 0.5, width * 0.66);
     this.mainMenuTitle.setDisplaySize(
       titleWidth,
@@ -256,14 +256,11 @@ export class MainMenu extends ResponsiveScene {
   }
 
   private createGuide(): void {
-    this.leaderboardButton = this.createMenuTextButton(
-      'LEADERBOARD',
-      () => {
-        this.guidePage = 'leaderboard';
-        this.guideContainer.setVisible(true);
-        this.renderGuidePage();
-      }
-    );
+    this.leaderboardButton = this.createMenuTextButton('LEADERBOARD', () => {
+      this.guidePage = 'leaderboard';
+      this.guideContainer.setVisible(true);
+      this.renderGuidePage();
+    });
     this.infoButton = this.add
       .text(0, 0, 'BESTIARY & PICKUPS', {
         fontFamily: 'Georgia, serif',
