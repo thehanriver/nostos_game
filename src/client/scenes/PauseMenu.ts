@@ -12,7 +12,7 @@ const BUTTON_GAP = 80;
 const PAUSED_STATUS_Y_RATIO = 0.2;
 const GAME_OVER_STATUS_Y_RATIO = 0.25;
 const GAME_OVER_SCORE_Y_RATIO = 0.42;
-const GAME_OVER_RESTART_Y_RATIO = 0.6;
+const GAME_OVER_BUTTON_CENTER_Y_RATIO = 0.65;
 
 export class PauseMenu extends ResponsiveScene {
   private isGameOver = false;
@@ -58,9 +58,22 @@ export class PauseMenu extends ResponsiveScene {
         .setOrigin(0.5);
 
       this.restartButton = this.add
-        .image(width / 2, height * GAME_OVER_RESTART_Y_RATIO, 'Restart')
+        .image(
+          width / 2,
+          height * GAME_OVER_BUTTON_CENTER_Y_RATIO - BUTTON_GAP / 2,
+          'Restart'
+        )
         .setScale(0.4);
       this.configureButton(this.restartButton, () => this.restartGame());
+
+      this.exitButton = this.add
+        .image(
+          width / 2,
+          height * GAME_OVER_BUTTON_CENTER_Y_RATIO + BUTTON_GAP / 2,
+          'Exit'
+        )
+        .setScale(0.33);
+      this.configureButton(this.exitButton, () => this.exitToMainMenu());
     } else {
       const buttonCenterY = height * BUTTON_CENTER_Y_RATIO;
 
@@ -99,15 +112,15 @@ export class PauseMenu extends ResponsiveScene {
     );
     this.scoreText?.setPosition(width / 2, height * GAME_OVER_SCORE_Y_RATIO);
 
-    const buttonCenterY = height * BUTTON_CENTER_Y_RATIO;
+    const buttonCenterY =
+      height *
+      (this.isGameOver
+        ? GAME_OVER_BUTTON_CENTER_Y_RATIO
+        : BUTTON_CENTER_Y_RATIO);
 
     this.resumeButton?.setPosition(width / 2, buttonCenterY - BUTTON_GAP / 2);
     this.exitButton?.setPosition(width / 2, buttonCenterY + BUTTON_GAP / 2);
-
-    this.restartButton?.setPosition(
-      width / 2,
-      height * GAME_OVER_RESTART_Y_RATIO
-    );
+    this.restartButton?.setPosition(width / 2, buttonCenterY - BUTTON_GAP / 2);
   }
 
   private handleEsc = (): void => {
