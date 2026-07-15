@@ -157,7 +157,9 @@ The competition build focuses on a complete, replayable survival run. The archit
 
 Created with Phaser and Devvit.
 
-Audio used from:
+### Audio
 
-https://tommusic.itch.io/free-fantasy-200-sfx-pack?download
-https://ci.itch.io/400-sounds-pack
+- [Free Fantasy 200 SFX Pack by TomMusic](https://tommusic.itch.io/free-fantasy-200-sfx-pack) — royalty-free for commercial and noncommercial projects. Credit is optional but appreciated. The original assets may not be resold or redistributed as a standalone asset pack.
+- [400 Sounds Pack by Cici](https://ci.itch.io/400-sounds-pack) — free for commercial and noncommercial use, with or without attribution. The unaltered assets may not be sold or redistributed as standalone game assets.
+
+Audio from these packs is included only as part of the game and is not offered for standalone resale or redistribution.
